@@ -204,6 +204,36 @@ Sem login, esses botões não aparecem e as rotas de cadastro e edição redirec
 | Credenciais fora do GitHub | `backend/.env` (no `.gitignore`) |
 | Desafios opcionais: consulta por tipo, treinadores, busca por nome | `?typeId=`, `?name=`, `/api/trainers` |
 
+### ☁️ Deploy do backend no Render
+
+Arquivos de deploy: `backend/Dockerfile`, `backend/.dockerignore`, `docker-compose.yml` (teste local com Docker) e `render.yaml` (Blueprint do Render).
+
+**Testar com Docker na sua máquina**
+
+```bash
+docker compose up --build
+```
+
+A API sobe em `http://localhost:18084` e lê as variáveis de `backend/.env`. Para usar um MongoDB local em vez do Atlas, coloque `MONGODB_URI=mongodb://mongo:27017/pokedex` no `backend/.env` e rode `docker compose --profile local-db up --build`.
+
+**Publicar no Render**
+
+1. No MongoDB Atlas, em **Network Access**, libere `0.0.0.0/0`: o Render não tem IP fixo no plano gratuito.
+2. Envie o repositório para o GitHub.
+3. No Render, clique em **New > Blueprint**, escolha o repositório e confirme o `render.yaml` (ou crie um **Web Service** com *Runtime: Docker*, *Dockerfile Path* `./backend/Dockerfile` e *Docker Build Context* `./backend`).
+4. Preencha as variáveis que o Render pedir:
+
+| Variável | Valor |
+| -------- | ----- |
+| `MONGODB_URI` | string de conexão do Atlas (a mesma do `.env`) |
+| `ADMIN_PASSWORD` | senha do administrador |
+| `CORS_ALLOWED_ORIGINS` | URL do frontend publicado, por exemplo `https://seu-front.onrender.com` |
+| `JWT_SECRET` | gerado automaticamente pelo Render |
+
+5. Depois do deploy, teste `https://<seu-servico>.onrender.com/api/types` e aponte o frontend para a API com `VITE_API_URL=https://<seu-servico>.onrender.com/api`.
+
+O Render informa a porta pela variável `PORT`, e a aplicação já a usa. No plano gratuito o serviço dorme após alguns minutos sem uso, então a primeira requisição pode demorar.
+
 ### 👥 Integrantes
 
 - **Integrante 1:** Mayra Luìza

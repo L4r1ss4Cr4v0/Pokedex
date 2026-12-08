@@ -1,0 +1,26 @@
+services:
+  api:
+    build: ./backend
+    container_name: pokedex-api
+    env_file:
+      - ./backend/.env
+    environment:
+      PORT: "18084"
+    ports:
+      - "18084:18084"
+    restart: unless-stopped
+
+  # Banco local opcional: docker compose --profile local-db up --build
+  # Para usá-lo, ponha MONGODB_URI=mongodb://mongo:27017/pokedex em backend/.env
+  mongo:
+    image: mongo:7
+    container_name: pokedex-mongo
+    profiles: ["local-db"]
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    restart: unless-stopped
+
+volumes:
+  mongo-data:

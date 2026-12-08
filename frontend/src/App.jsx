@@ -12,6 +12,7 @@ import RequireAuth from "./components/RequireAuth";
 import { PokemonCollectionProvider } from "./contexts/PokemonCollectionContext";
 
 import Header from "./components/Header"; 
+import SlowServerNotice from "./components/SlowServerNotice";
 import "./css/PokemonDetails.css";
 import "./css/LightModeContrast.css";
 
@@ -20,6 +21,7 @@ function App() {
   return (
     <PokemonCollectionProvider>
       <Header />
+      <SlowServerNotice />
       <Routes>
         <Route path="/" element={<PokemonHomePage />} />
         <Route path="/trainers" element={<TrainersPage />} />

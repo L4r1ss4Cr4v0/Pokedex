@@ -7,6 +7,30 @@ const USER_KEY = "pokedex-user";
 const EXPIRES_KEY = "pokedex-token-exp";
 const AUTH_EVENT = "pokedex-auth-change";
 
+const SLOW_AFTER_MS = 5000;
+const SLOW_EVENT = "pokedex-slow-change";
+let slowRequests = 0;
+let databaseStarting = false;
+
+function changeSlowRequests(delta) {
+  slowRequests += delta;
+  const next = slowRequests > 0;
+
+  if (next !== databaseStarting) {
+    databaseStarting = next;
+    window.dispatchEvent(new Event(SLOW_EVENT));
+  }
+}
+
+export function isDatabaseStarting() {
+  return databaseStarting;
+}
+
+export function subscribeSlow(callback) {
+  window.addEventListener(SLOW_EVENT, callback);
+  return () => window.removeEventListener(SLOW_EVENT, callback);
+}
+
 export function getAuthToken() {
   const token = sessionStorage.getItem(TOKEN_KEY);
   const expiresAt = Number(sessionStorage.getItem(EXPIRES_KEY));
@@ -62,6 +86,14 @@ async function request(path, { skipAuth = false, ...options } = {}) {
   if (token) headers.Authorization = `Bearer ${token}`;
 
   let response;
+  let slow = false;
+  const timer =
+    options.body instanceof FormData
+      ? null
+      : setTimeout(() => {
+          slow = true;
+          changeSlowRequests(1);
+        }, SLOW_AFTER_MS);
 
   try {
     response = await fetch(`${API_URL}${path}`, { ...options, headers });
@@ -69,6 +101,9 @@ async function request(path, { skipAuth = false, ...options } = {}) {
     throw new Error(
       "Não foi possível conectar à API. Verifique se o backend está em execução.",
     );
+  } finally {
+    clearTimeout(timer);
+    if (slow) changeSlowRequests(-1);
   }
 
   if (response.status === 401 && !skipAuth) {

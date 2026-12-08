@@ -71,10 +71,16 @@ export default function PokemonHomePage() {
         />
       </section>
 
-      {loading && <p className="status-message">Carregando Pokémon...</p>}
+      {loading && (
+        <p className="status-message">
+          Carregando Pokémon... <br />
+        </p>
+      )}
       {error && <p className="status-message status-error">{error}</p>}
       {collection.error && (
-        <p className="status-message status-error" role="alert">{collection.error}</p>
+        <p className="status-message status-error" role="alert">
+          {collection.error}
+        </p>
       )}
 
       {!loading &&

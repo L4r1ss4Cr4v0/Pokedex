@@ -13,6 +13,7 @@ import { PokemonCollectionProvider } from "./contexts/PokemonCollectionContext";
 
 import Header from "./components/Header"; 
 import SlowServerNotice from "./components/SlowServerNotice";
+import Footer from "./components/Footer";
 import "./css/PokemonDetails.css";
 import "./css/LightModeContrast.css";
 
@@ -47,6 +48,7 @@ function App() {
           }
         />
       </Routes>
+      <Footer />
     </PokemonCollectionProvider>
     
   );
